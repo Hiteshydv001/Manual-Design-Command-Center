@@ -120,7 +120,7 @@ function App() {
     <div className="app-shell">
       <aside className="nav-panel">
         <div className="nav-brand">
-          <div className="brand-glyph">LB</div>
+          <img src="/logo.png" alt="Littlebee Studio Logo" className="brand-logo" />
           <div>
             <div className="brand-name">Littlebee Studio</div>
             <p className="brand-tag">Manual design ops</p>
@@ -230,7 +230,7 @@ function App() {
 
       <aside className="insights-panel">
         <div className="profile-card">
-          <div className="profile-avatar">M</div>
+          <img src="/employee.png" alt="Merry, Lead Designer" className="profile-avatar-img" />
           <div>
             <div className="profile-name">Merry, Lead Designer</div>
             <span className="profile-role">Reviewing {TOOL_CONFIG[activeTool].label}</span>

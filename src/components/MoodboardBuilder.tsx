@@ -179,11 +179,18 @@ const LAYOUTS: LayoutDefinition[] = [
 ]
 
 function buildCells(layout: LayoutDefinition): Record<string, CellData> {
-  const uniqueAreas = Array.from(
-    new Set(
-      layout.template.flatMap((row) => row.split(' ').filter((token) => token.trim().length > 0)),
-    ),
-  )
+  const uniqueAreas: string[] = []
+  const seen = new Set<string>()
+
+  for (const row of layout.template) {
+    const areas = row.split(' ').filter((token) => token.trim().length > 0)
+    for (const area of areas) {
+      if (!seen.has(area)) {
+        seen.add(area)
+        uniqueAreas.push(area)
+      }
+    }
+  }
 
   return uniqueAreas.reduce<Record<string, CellData>>((acc, area, index) => {
     acc[area] = {
@@ -256,7 +263,9 @@ const MoodboardBuilder = forwardRef<MoodboardBuilderHandle>((_, ref) => {
     if (cell.contentType === 'text') {
       return (
         <div className="cell-text" style={{ fontFamily: cell.fontFamily, fontSize: cell.fontSize }}>
-          <span style={{ color: cell.textColor, whiteSpace: 'pre-wrap' }}>{cell.text || 'Add text'}</span>
+          <span style={{ color: cell.textColor, whiteSpace: 'pre-wrap' }}>
+            {cell.text || 'Add text'}
+          </span>
         </div>
       )
     }
@@ -293,7 +302,7 @@ const MoodboardBuilder = forwardRef<MoodboardBuilderHandle>((_, ref) => {
   return (
     <div className="builder-shell moodboard-shell">
       <div className="builder-sidebar">
-        <h2>Manual Moodboard, Inspiration & Vision Board</h2>
+        <h2>Manual Moodboard, Inspiration &amp; Vision Board</h2>
         <p className="builder-subcopy">
           Choose a layout, then curate visuals and copy inside each partition to capture the vibe of
           your project.
@@ -373,11 +382,13 @@ const MoodboardBuilder = forwardRef<MoodboardBuilderHandle>((_, ref) => {
               <button
                 type="button"
                 className="text-button"
-                onClick={() => updateCell(selectedCell.id, {
-                  contentType: 'empty',
-                  text: '',
-                  imageUrl: '',
-                })}
+                onClick={() =>
+                  updateCell(selectedCell.id, {
+                    contentType: 'empty',
+                    text: '',
+                    imageUrl: '',
+                  })
+                }
               >
                 Reset
               </button>
@@ -406,9 +417,11 @@ const MoodboardBuilder = forwardRef<MoodboardBuilderHandle>((_, ref) => {
               type="color"
               className="panel-color"
               value={selectedCell.backgroundColor}
-              onChange={(event) => updateCell(selectedCell.id, {
-                backgroundColor: event.target.value,
-              })}
+              onChange={(event) =>
+                updateCell(selectedCell.id, {
+                  backgroundColor: event.target.value,
+                })
+              }
             />
 
             {selectedCell.contentType === 'text' ? (
@@ -421,7 +434,9 @@ const MoodboardBuilder = forwardRef<MoodboardBuilderHandle>((_, ref) => {
                   className="panel-textarea"
                   rows={4}
                   value={selectedCell.text}
-                  onChange={(event) => updateCell(selectedCell.id, { text: event.target.value })}
+                  onChange={(event) =>
+                    updateCell(selectedCell.id, { text: event.target.value })
+                  }
                 />
 
                 <label className="panel-label" htmlFor="section-font">
@@ -431,7 +446,9 @@ const MoodboardBuilder = forwardRef<MoodboardBuilderHandle>((_, ref) => {
                   id="section-font"
                   className="panel-input"
                   value={selectedCell.fontFamily}
-                  onChange={(event) => updateCell(selectedCell.id, { fontFamily: event.target.value })}
+                  onChange={(event) =>
+                    updateCell(selectedCell.id, { fontFamily: event.target.value })
+                  }
                 >
                   {BOARD_FONTS.map((option) => (
                     <option key={option.value} value={option.value}>
@@ -450,9 +467,11 @@ const MoodboardBuilder = forwardRef<MoodboardBuilderHandle>((_, ref) => {
                     min={12}
                     max={48}
                     value={selectedCell.fontSize}
-                    onChange={(event) => updateCell(selectedCell.id, {
-                      fontSize: Number(event.target.value),
-                    })}
+                    onChange={(event) =>
+                      updateCell(selectedCell.id, {
+                        fontSize: Number(event.target.value),
+                      })
+                    }
                   />
                   <span>{selectedCell.fontSize}px</span>
                 </div>
@@ -465,9 +484,11 @@ const MoodboardBuilder = forwardRef<MoodboardBuilderHandle>((_, ref) => {
                   type="color"
                   className="panel-color"
                   value={selectedCell.textColor}
-                  onChange={(event) => updateCell(selectedCell.id, {
-                    textColor: event.target.value,
-                  })}
+                  onChange={(event) =>
+                    updateCell(selectedCell.id, {
+                      textColor: event.target.value,
+                    })
+                  }
                 />
 
                 <label className="panel-label">Horizontal alignment</label>
@@ -476,8 +497,12 @@ const MoodboardBuilder = forwardRef<MoodboardBuilderHandle>((_, ref) => {
                     <button
                       key={option.value}
                       type="button"
-                      className={`pill ${selectedCell.textAlign === option.value ? 'pill-active' : ''}`}
-                      onClick={() => updateCell(selectedCell.id, { textAlign: option.value })}
+                      className={`pill ${
+                        selectedCell.textAlign === option.value ? 'pill-active' : ''
+                      }`}
+                      onClick={() =>
+                        updateCell(selectedCell.id, { textAlign: option.value })
+                      }
                     >
                       {option.label}
                     </button>
@@ -490,8 +515,12 @@ const MoodboardBuilder = forwardRef<MoodboardBuilderHandle>((_, ref) => {
                     <button
                       key={option.value}
                       type="button"
-                      className={`pill ${selectedCell.verticalAlign === option.value ? 'pill-active' : ''}`}
-                      onClick={() => updateCell(selectedCell.id, { verticalAlign: option.value })}
+                      className={`pill ${
+                        selectedCell.verticalAlign === option.value ? 'pill-active' : ''
+                      }`}
+                      onClick={() =>
+                        updateCell(selectedCell.id, { verticalAlign: option.value })
+                      }
                     >
                       {option.label}
                     </button>
@@ -510,7 +539,9 @@ const MoodboardBuilder = forwardRef<MoodboardBuilderHandle>((_, ref) => {
                   className="panel-input"
                   placeholder="https://..."
                   value={selectedCell.imageUrl}
-                  onChange={(event) => updateCell(selectedCell.id, { imageUrl: event.target.value })}
+                  onChange={(event) =>
+                    updateCell(selectedCell.id, { imageUrl: event.target.value })
+                  }
                 />
 
                 <label className="panel-label">Image behaviour</label>
@@ -519,8 +550,12 @@ const MoodboardBuilder = forwardRef<MoodboardBuilderHandle>((_, ref) => {
                     <button
                       key={option.value}
                       type="button"
-                      className={`pill ${selectedCell.objectFit === option.value ? 'pill-active' : ''}`}
-                      onClick={() => updateCell(selectedCell.id, { objectFit: option.value })}
+                      className={`pill ${
+                        selectedCell.objectFit === option.value ? 'pill-active' : ''
+                      }`}
+                      onClick={() =>
+                        updateCell(selectedCell.id, { objectFit: option.value })
+                      }
                     >
                       {option.label}
                     </button>
@@ -560,18 +595,27 @@ const MoodboardBuilder = forwardRef<MoodboardBuilderHandle>((_, ref) => {
               style={{
                 gridTemplateColumns: activeLayout.columns,
                 gridTemplateRows: activeLayout.rows,
+                gridTemplateAreas: activeLayout.template
+                  .map((row) => `"${row}"`)
+                  .join(' '),
                 gap: boardGap,
               }}
             >
               {Object.values(cells).map((cell) => {
                 const horizontalFlex =
-                  cell.textAlign === 'left' ? 'flex-start' : cell.textAlign === 'right' ? 'flex-end' : 'center'
+                  cell.textAlign === 'left'
+                    ? 'flex-start'
+                    : cell.textAlign === 'right'
+                    ? 'flex-end'
+                    : 'center'
 
                 return (
                   <button
                     key={cell.id}
                     type="button"
-                    className={`moodboard-cell ${selectedCellId === cell.id ? 'cell-selected' : ''}`}
+                    className={`moodboard-cell ${
+                      selectedCellId === cell.id ? 'cell-selected' : ''
+                    }`}
                     style={{
                       gridArea: cell.area,
                       backgroundColor: cell.backgroundColor,
@@ -587,7 +631,9 @@ const MoodboardBuilder = forwardRef<MoodboardBuilderHandle>((_, ref) => {
             </div>
           </div>
         </div>
-        <p className="preview-hint">Tip: Use Export Draft to download this board as a PNG.</p>
+        <p className="preview-hint">
+          Tip: Use Export Draft to download this board as a PNG.
+        </p>
       </div>
     </div>
   )

@@ -1,5 +1,12 @@
 import type { FormEvent } from 'react'
-import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react'
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { toPng } from 'html-to-image'
 import {
   checkGeminiNanoAvailability,
@@ -18,11 +25,8 @@ type BackgroundOption = {
 }
 
 type PosterOrientation = 'portrait' | 'landscape'
-
 type TextOrientation = 'horizontal' | 'vertical'
-
 type TextAlignOption = 'left' | 'center' | 'right'
-
 type VerticalAlignOption = 'flex-start' | 'center' | 'flex-end'
 
 const COLLECTION_BACKGROUNDS: BackgroundOption[] = [
@@ -102,13 +106,17 @@ const TEXT_ALIGN_OPTIONS: { value: TextAlignOption; label: string }[] = [
   { value: 'right', label: 'Right' },
 ]
 
-const VERTICAL_ALIGN_OPTIONS: { value: VerticalAlignOption; label: string }[] = [
-  { value: 'flex-start', label: 'Top' },
-  { value: 'center', label: 'Middle' },
-  { value: 'flex-end', label: 'Bottom' },
-]
+const VERTICAL_ALIGN_OPTIONS: { value: VerticalAlignOption; label: string }[] =
+  [
+    { value: 'flex-start', label: 'Top' },
+    { value: 'center', label: 'Middle' },
+    { value: 'flex-end', label: 'Bottom' },
+  ]
 
-const POSTER_ORIENTATION_OPTIONS: { value: PosterOrientation; label: string }[] = [
+const POSTER_ORIENTATION_OPTIONS: {
+  value: PosterOrientation
+  label: string
+}[] = [
   { value: 'portrait', label: 'Portrait (3:4)' },
   { value: 'landscape', label: 'Landscape (16:9)' },
 ]
@@ -156,19 +164,24 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
   const [letterSpacing, setLetterSpacing] = useState(0)
   const [fontColor, setFontColor] = useState('#ffffff')
   const [textAlign, setTextAlign] = useState<TextAlignOption>('center')
-  const [verticalAlign, setVerticalAlign] = useState<VerticalAlignOption>('center')
-  const [textOrientation, setTextOrientation] = useState<TextOrientation>('horizontal')
-  const [posterOrientation, setPosterOrientation] = useState<PosterOrientation>('portrait')
+  const [verticalAlign, setVerticalAlign] =
+    useState<VerticalAlignOption>('center')
+  const [textOrientation, setTextOrientation] =
+    useState<TextOrientation>('horizontal')
+  const [posterOrientation, setPosterOrientation] =
+    useState<PosterOrientation>('portrait')
   const [textPadding, setTextPadding] = useState(48)
   const [backgroundPrompt, setBackgroundPrompt] = useState('')
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null)
-  const [selectedTab, setSelectedTab] = useState<'collection' | 'favorites' | 'generated'>(
-    'collection',
-  )
+  const [selectedTab, setSelectedTab] = useState<
+    'collection' | 'favorites' | 'generated'
+  >('collection')
   const [aiAvailable, setAiAvailable] = useState(false)
   const [aiStatus, setAiStatus] = useState<string>('checking')
   const [isGeneratingWithAI, setIsGeneratingWithAI] = useState(false)
-  const [customBackgrounds, setCustomBackgrounds] = useState<BackgroundOption[]>([])
+  const [customBackgrounds, setCustomBackgrounds] = useState<
+    BackgroundOption[]
+  >([])
   const [favoriteIds, setFavoriteIds] = useState<string[]>([])
   const [selectedBackgroundId, setSelectedBackgroundId] = useState<string>(
     COLLECTION_BACKGROUNDS[0]?.id ?? '',
@@ -177,14 +190,8 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
 
   useEffect(() => {
     checkGeminiNanoAvailability().then((result) => {
-      console.log('Gemini Nano availability check:', result)
       setAiAvailable(result.available)
       setAiStatus(result.status)
-      if (result.available) {
-        console.log('✅ Gemini Nano is available and ready!')
-      } else {
-        console.log('❌ Gemini Nano not available. Status:', result.status)
-      }
     })
   }, [])
 
@@ -193,31 +200,30 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
     [customBackgrounds],
   )
 
-  const selectedBackground = useMemo(() => {
-    return (
-      allBackgrounds.find((bg) => bg.id === selectedBackgroundId) ?? COLLECTION_BACKGROUNDS[0]
-    )
-  }, [allBackgrounds, selectedBackgroundId])
+  const selectedBackground = useMemo(
+    () =>
+      allBackgrounds.find((bg) => bg.id === selectedBackgroundId) ??
+      COLLECTION_BACKGROUNDS[0],
+    [allBackgrounds, selectedBackgroundId],
+  )
 
-  const generatedBackgrounds = customBackgrounds.filter((bg) => bg.source === 'generated')
-  const favoriteBackgrounds = allBackgrounds.filter((bg) => favoriteIds.includes(bg.id))
-
-  const visibleBackgrounds = (() => {
-    switch (selectedTab) {
-      case 'favorites':
-        return favoriteBackgrounds
-      case 'generated':
-        return generatedBackgrounds
-      default:
-        return COLLECTION_BACKGROUNDS
+  const visibleBackgrounds = useMemo(() => {
+    if (selectedTab === 'favorites') {
+      return allBackgrounds.filter((bg) => favoriteIds.includes(bg.id))
     }
-  })()
+    if (selectedTab === 'generated') {
+      return allBackgrounds.filter((bg) => bg.source === 'generated')
+    }
+    return allBackgrounds.filter((bg) => bg.source === 'collection')
+  }, [allBackgrounds, favoriteIds, selectedTab])
 
   const handleGenerateBackground = async (event: FormEvent) => {
     event.preventDefault()
     const prompt = backgroundPrompt.trim()
     if (!prompt) {
-      setFeedbackMessage('Describe the mood or colors you want for the background first.')
+      setFeedbackMessage(
+        'Describe the mood or colors you want for the background first.',
+      )
       return
     }
 
@@ -226,25 +232,20 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
 
     try {
       let enhancedPrompt = prompt
-      console.log('Original prompt:', prompt)
-      console.log('AI Available:', aiAvailable)
 
       if (aiAvailable) {
         try {
-          console.log('🤖 Calling Gemini Nano to enhance prompt...')
           enhancedPrompt = await generateBackgroundPromptWithGemini(prompt)
-          console.log('✨ AI Enhanced prompt:', enhancedPrompt)
-          setFeedbackMessage(`AI enhanced: "${enhancedPrompt.substring(0, 60)}..."`)
+          setFeedbackMessage(
+            `AI enhanced: "${enhancedPrompt.substring(0, 60)}..."`,
+          )
         } catch (aiError) {
-          console.error('❌ AI enhancement failed:', aiError)
+          console.error('AI enhancement failed:', aiError)
           setFeedbackMessage('AI unavailable, using fallback generation...')
         }
-      } else {
-        console.log('ℹ️ AI not available, using original prompt')
       }
 
       const gradient = generateGradientFromPrompt(enhancedPrompt)
-      console.log('Generated gradient:', gradient)
       const id = `generated-${Date.now()}`
       const newBackground: BackgroundOption = {
         id,
@@ -259,7 +260,7 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
       setSelectedBackgroundId(id)
       setSelectedTab('generated')
       setBackgroundPrompt('')
-      
+
       setTimeout(() => {
         setFeedbackMessage(
           aiAvailable
@@ -268,8 +269,8 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
         )
       }, 2000)
     } catch (error) {
-      setFeedbackMessage('Generation failed. Please try again.')
       console.error('Background generation error:', error)
+      setFeedbackMessage('Generation failed. Please try again.')
     } finally {
       setIsGeneratingWithAI(false)
     }
@@ -304,7 +305,8 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
       const dataUrl = await toPng(posterStageRef.current, {
         cacheBust: true,
         pixelRatio: 2,
-        filter: (node: HTMLElement) => !node.classList.contains('preview-hint'),
+        filter: (node: HTMLElement) =>
+          !node.classList.contains('preview-hint'),
       })
 
       const downloadLink = document.createElement('a')
@@ -315,12 +317,9 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
   }))
 
   const toggleFavorite = (id: string) => {
-    setFavoriteIds((prev) => {
-      if (prev.includes(id)) {
-        return prev.filter((favId) => favId !== id)
-      }
-      return [...prev, id]
-    })
+    setFavoriteIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    )
   }
 
   const backgroundStyle = selectedBackground
@@ -338,8 +337,8 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
       <div className="builder-sidebar">
         <h2>Manual Quote Poster Generator</h2>
         <p className="builder-subcopy">
-          Craft a typography-forward design by pairing curated or generated backgrounds with your own
-          words.
+          Craft a typography-forward design by pairing curated or generated
+          backgrounds with your own words.
         </p>
 
         <section className="panel-section">
@@ -394,7 +393,7 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
                 id="font-size"
                 type="range"
                 min={18}
-                max={96}
+                max={45}
                 value={fontSize}
                 onChange={(event) => setFontSize(Number(event.target.value))}
               />
@@ -412,7 +411,9 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
                 max={2}
                 step={0.05}
                 value={lineHeight}
-                onChange={(event) => setLineHeight(Number(event.target.value))}
+                onChange={(event) =>
+                  setLineHeight(Number(event.target.value))
+                }
               />
               <span>{lineHeight.toFixed(2)}</span>
             </div>
@@ -428,7 +429,9 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
                 max={8}
                 step={0.5}
                 value={letterSpacing}
-                onChange={(event) => setLetterSpacing(Number(event.target.value))}
+                onChange={(event) =>
+                  setLetterSpacing(Number(event.target.value))
+                }
               />
               <span>{letterSpacing.toFixed(1)}px</span>
             </div>
@@ -447,13 +450,15 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
         </section>
 
         <section className="panel-section">
-          <h3>Layout & Alignment</h3>
+          <h3>Layout &amp; Alignment</h3>
           <div className="pill-group">
             {POSTER_ORIENTATION_OPTIONS.map((option) => (
               <button
                 key={option.value}
                 type="button"
-                className={`pill ${posterOrientation === option.value ? 'pill-active' : ''}`}
+                className={`pill ${
+                  posterOrientation === option.value ? 'pill-active' : ''
+                }`}
                 onClick={() => setPosterOrientation(option.value)}
               >
                 {option.label}
@@ -466,7 +471,9 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
               <button
                 key={option.value}
                 type="button"
-                className={`pill ${textOrientation === option.value ? 'pill-active' : ''}`}
+                className={`pill ${
+                  textOrientation === option.value ? 'pill-active' : ''
+                }`}
                 onClick={() => setTextOrientation(option.value)}
               >
                 {option.label}
@@ -480,7 +487,9 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
               <button
                 key={option.value}
                 type="button"
-                className={`pill ${textAlign === option.value ? 'pill-active' : ''}`}
+                className={`pill ${
+                  textAlign === option.value ? 'pill-active' : ''
+                }`}
                 onClick={() => setTextAlign(option.value)}
               >
                 {option.label}
@@ -494,7 +503,9 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
               <button
                 key={option.value}
                 type="button"
-                className={`pill ${verticalAlign === option.value ? 'pill-active' : ''}`}
+                className={`pill ${
+                  verticalAlign === option.value ? 'pill-active' : ''
+                }`}
                 onClick={() => setVerticalAlign(option.value)}
               >
                 {option.label}
@@ -510,9 +521,11 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
               id="text-padding"
               type="range"
               min={16}
-              max={160}
+              max={84}
               value={textPadding}
-              onChange={(event) => setTextPadding(Number(event.target.value))}
+              onChange={(event) =>
+                setTextPadding(Number(event.target.value))
+              }
             />
             <span>{textPadding}px</span>
           </div>
@@ -521,27 +534,33 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
         <section className="panel-section">
           <h3>Background</h3>
           <p className="panel-hint">
-            Browse curated posters, revisit your favorites, or generate a new gradient from a simple
-            prompt.
+            Browse curated posters, revisit your favorites, or generate a new
+            gradient from a simple prompt.
           </p>
           <div className="tab-bar">
             <button
               type="button"
-              className={`tab ${selectedTab === 'collection' ? 'tab-active' : ''}`}
+              className={`tab ${
+                selectedTab === 'collection' ? 'tab-active' : ''
+              }`}
               onClick={() => setSelectedTab('collection')}
             >
               Collection
             </button>
             <button
               type="button"
-              className={`tab ${selectedTab === 'favorites' ? 'tab-active' : ''}`}
+              className={`tab ${
+                selectedTab === 'favorites' ? 'tab-active' : ''
+              }`}
               onClick={() => setSelectedTab('favorites')}
             >
               Favorites
             </button>
             <button
               type="button"
-              className={`tab ${selectedTab === 'generated' ? 'tab-active' : ''}`}
+              className={`tab ${
+                selectedTab === 'generated' ? 'tab-active' : ''
+              }`}
               onClick={() => setSelectedTab('generated')}
             >
               Generated
@@ -550,7 +569,9 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
 
           <div className="background-grid">
             {visibleBackgrounds.length === 0 ? (
-              <div className="empty-state">Nothing here yet. Add some favorites or generate a gradient.</div>
+              <div className="empty-state">
+                Nothing here yet. Add some favorites or generate a gradient.
+              </div>
             ) : (
               visibleBackgrounds.map((bg) => {
                 const isActive = selectedBackgroundId === bg.id
@@ -558,7 +579,9 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
                 return (
                   <div
                     key={bg.id}
-                    className={`background-card ${isActive ? 'background-card-active' : ''}`}
+                    className={`background-card ${
+                      isActive ? 'background-card-active' : ''
+                    }`}
                     onClick={() => setSelectedBackgroundId(bg.id)}
                   >
                     <div
@@ -573,7 +596,9 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
                       <span>{bg.label}</span>
                       <button
                         type="button"
-                        className={`favorite-toggle ${isFavorite ? 'favorite-toggle-active' : ''}`}
+                        className={`favorite-toggle ${
+                          isFavorite ? 'favorite-toggle-active' : ''
+                        }`}
                         onClick={(event) => {
                           event.stopPropagation()
                           toggleFavorite(bg.id)
@@ -592,49 +617,80 @@ const QuotePosterBuilder = forwardRef<QuotePosterBuilderHandle>((_, ref) => {
             <input
               value={backgroundPrompt}
               className="panel-input"
-              onChange={(event) => setBackgroundPrompt(event.target.value)}
+              onChange={(event) =>
+                setBackgroundPrompt(event.target.value)
+              }
               placeholder='Try "calm lavender sunrise" or "bold neon energy"'
               disabled={isGeneratingWithAI}
             />
-            <button type="submit" className="primary-button" disabled={isGeneratingWithAI}>
-              {isGeneratingWithAI ? 'Generating...' : aiAvailable ? 'Generate with AI' : 'Generate'}
+            <button
+              type="submit"
+              className="primary-button"
+              disabled={isGeneratingWithAI}
+            >
+              {isGeneratingWithAI
+                ? 'Generating...'
+                : aiAvailable
+                ? 'Generate with AI'
+                : 'Generate'}
             </button>
           </form>
+
           {aiAvailable && aiStatus === 'readily' ? (
             <p className="ai-badge">✨ Gemini Nano AI Active</p>
           ) : aiStatus === 'after-download' ? (
             <p className="ai-badge-warn">⚠ Gemini Nano downloading...</p>
           ) : null}
-          {feedbackMessage ? <p className="panel-feedback">{feedbackMessage}</p> : null}
+
+          {feedbackMessage ? (
+            <p className="panel-feedback">{feedbackMessage}</p>
+          ) : null}
         </section>
       </div>
 
       <div className="builder-preview">
         <div
-          className={`poster-stage ${posterOrientation === 'portrait' ? 'is-portrait' : 'is-landscape'}`}
+          className={`poster-stage ${
+            posterOrientation === 'portrait' ? 'is-portrait' : 'is-landscape'
+          }`}
           style={backgroundStyle}
           ref={posterStageRef}
         >
           <div
-            className={`poster-text ${textOrientation === 'vertical' ? 'vertical' : 'horizontal'}`}
+            className={`poster-text ${
+              textOrientation === 'vertical' ? 'vertical' : 'horizontal'
+            }`}
             style={{
               fontFamily,
               fontSize,
               lineHeight,
-              letterSpacing,
               color: fontColor,
               textAlign,
-              justifyContent: verticalAlign,
+              justifyContent: verticalAlign, // top / middle / bottom
               padding: `${textPadding}px`,
             }}
           >
             <div className="poster-text-inner">
-              <span className="quote-body">{quoteText}</span>
-              {quoteAuthor ? <span className="quote-author">- {quoteAuthor}</span> : null}
+              <span
+                className="quote-body"
+                style={{ letterSpacing }} // letter spacing applied here
+              >
+                {quoteText}
+              </span>
+              {quoteAuthor ? (
+                <span
+                  className="quote-author"
+                  style={{ letterSpacing }}
+                >
+                  - {quoteAuthor}
+                </span>
+              ) : null}
             </div>
           </div>
         </div>
-        <p className="preview-hint">Tip: Use Export Draft above to download this poster as a PNG.</p>
+        <p className="preview-hint">
+          Tip: Use Export Draft above to download this poster as a PNG.
+        </p>
       </div>
     </div>
   )

@@ -1,5 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@400;600;700&family=Poppins:wght@400;500;600;700&family=Cormorant+Garamond:wght@400;500;600&display=swap');
 
+/* ========== Global styles ========== */
+
 :root {
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   line-height: 1.5;
@@ -11,22 +13,35 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-body {
+html,
+body,
+#root {
   margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
   min-height: 100vh;
   background: #fff9d6;
 }
 
 a {
   color: inherit;
+  text-decoration: none;
 }
 
 button {
   font-family: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
 }
 
 button:focus-visible,
@@ -35,4 +50,505 @@ select:focus-visible,
 textarea:focus-visible {
   outline: 3px solid rgba(255, 59, 174, 0.45);
   outline-offset: 2px;
+}
+
+/* ========== Shared layout shell ========== */
+
+.builder-shell {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 0;
+  min-height: 100vh;
+}
+
+/* moodboard builder just adds extra class but same grid */
+.builder-shell.moodboard-shell {}
+
+/* ========== Sidebar (shared) ========== */
+
+.builder-sidebar {
+  padding: 24px 20px;
+  background: linear-gradient(180deg, #ffe8e0 0%, #fff5db 100%);
+  border-right: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.builder-sidebar h2 {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 8px;
+}
+
+.builder-subcopy {
+  font-size: 13px;
+  margin: 0 0 20px;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+/* Sidebar panels */
+
+.panel-section {
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 16px;
+  padding: 14px 14px 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  margin-bottom: 16px;
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.panel-section h3 {
+  font-size: 14px;
+  font-weight: 600;
+  margin: 0 0 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.panel-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 500;
+  margin: 8px 0 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.panel-hint {
+  font-size: 12px;
+  margin: 4px 0 6px;
+  color: rgba(0, 0, 0, 0.65);
+}
+
+/* Inputs */
+
+.panel-input,
+.panel-textarea {
+  width: 100%;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  padding: 8px 12px;
+  font-size: 13px;
+  background: #fffdf4;
+}
+
+.panel-textarea {
+  border-radius: 12px;
+  resize: vertical;
+  min-height: 80px;
+}
+
+.panel-input:focus,
+.panel-textarea:focus {
+  outline: none;
+  border-color: rgba(255, 59, 174, 0.6);
+  box-shadow: 0 0 0 1px rgba(255, 59, 174, 0.2);
+}
+
+.panel-color {
+  width: 44px;
+  height: 24px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.2);
+  background: transparent;
+}
+
+/* Slider row */
+
+.panel-slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.panel-slider input[type='range'] {
+  flex: 1;
+}
+
+.panel-slider span {
+  font-size: 12px;
+}
+
+/* mini grid for typography controls */
+
+.panel-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+
+/* How-to list */
+
+.panel-list {
+  padding-left: 18px;
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.panel-list li + li {
+  margin-top: 4px;
+}
+
+/* Text button */
+
+.text-button {
+  background: none;
+  border: none;
+  padding: 2px 0;
+  font-size: 12px;
+  color: #ff3bae;
+}
+
+.text-button:hover {
+  text-decoration: underline;
+}
+
+/* Pills */
+
+.pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.pill {
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  background: #fffdf4;
+  padding: 4px 10px;
+  font-size: 11px;
+}
+
+.pill-active {
+  background: #1f1817;
+  color: #fff9d6;
+  border-color: #1f1817;
+}
+
+/* ========== Preview side (shared) ========== */
+
+.builder-preview {
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+   overflow-y: auto;
+    
+}
+
+/* ========== Moodboard styles ========== */
+
+.moodboard-stage {
+  padding: 20px;
+  border-radius: 32px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.18);
+  border: 4px solid #1f1817;
+  background: #fff9d6;
+  display: inline-flex;
+}
+
+.moodboard-frame {
+  width: 420px;
+  max-width: 100%;
+  height: 850px; /* your taller board */
+  border-radius: 28px;
+  border: 3px solid #1f1817;
+  background: #fffbec;
+  overflow: hidden;
+  display: flex;
+}
+
+/* Grid container – IMPORTANT */
+.moodboard-grid {
+  display: grid;
+  width: 100%;
+  height: 100%;
+}
+
+/* Each cell */
+
+.moodboard-cell {
+  border-radius: 18px;
+  border: 2px solid #1f1817;
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.18);
+  background: #f3f4f6;
+  padding: 12px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.moodboard-cell.cell-selected {
+  box-shadow: 0 0 0 2px #ff3bae, 0 10px 0 rgba(0, 0, 0, 0.18);
+}
+
+/* Cell inner content */
+
+.cell-placeholder {
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.cell-text {
+  width: 100%;
+  text-align: center;
+}
+
+.cell-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  object-position: center;
+}
+
+/* Preview hint text */
+
+.preview-hint {
+  margin-top: 12px;
+  font-size: 12px;
+  color: rgba(0, 0, 0, 0.6);
+  text-align: center;
+}
+
+/* ========== Quote Poster – background tabs & grid ========== */
+
+.tab-bar {
+  display: flex;
+  justify-content: space-between;
+  background: #fffdf4;
+  border-radius: 999px;
+  padding: 4px;
+  margin: 8px 0 10px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+
+.tab {
+  flex: 1;
+  padding: 6px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tab-active {
+  background: #1f1817;
+  color: #fff9d6;
+}
+
+.background-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 8px 0 10px;
+}
+
+.background-card {
+  border-radius: 18px;
+  border: 2px solid #1f1817;
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.18);
+  background: #fffbec;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.background-card-active {
+  box-shadow: 0 0 0 2px #ff3bae, 0 8px 0 rgba(0, 0, 0, 0.18);
+}
+
+.background-thumb {
+  width: 100%;
+  padding-top: 62%;
+  background-position: center;
+  background-size: cover;
+}
+
+.background-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px 8px;
+  font-size: 12px;
+}
+
+.favorite-toggle {
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  border: 1px solid #1f1817;
+  background: #fffdf4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+}
+
+.favorite-toggle-active {
+  background: #ff3bae;
+  color: #fff9d6;
+}
+
+/* Empty state */
+
+.empty-state {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  padding: 10px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.7);
+  text-align: center;
+}
+
+/* Prompt + button */
+
+.prompt-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.primary-button {
+  border-radius: 999px;
+  padding: 0 18px;
+  font-size: 13px;
+  font-weight: 600;
+  background: linear-gradient(135deg, #ff3bae, #ffb347);
+  color: #1f1817;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.18);
+  white-space: nowrap;
+}
+
+.primary-button:disabled {
+  opacity: 0.7;
+  cursor: default;
+  box-shadow: none;
+}
+
+/* AI status + feedback */
+
+.ai-badge,
+.ai-badge-warn {
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+.ai-badge {
+  color: #0f766e;
+}
+
+.ai-badge-warn {
+  color: #b45309;
+}
+
+.panel-feedback {
+  margin-top: 4px;
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.7);
+}
+
+/* ========== Quote Poster – poster canvas ========== */
+
+.poster-stage {
+  border-radius: 32px;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.25);
+  border: 4px solid #1f1817;
+  background-size: cover;
+  background-position: center;
+  background-color: #111827;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+}
+
+/* taller portrait poster */
+.poster-stage.is-portrait {
+  width: 400px;
+  max-width: 100%;
+  aspect-ratio: 2 / 5;
+}
+
+.poster-stage.is-landscape {
+  width: 560px;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+}
+
+.poster-text {
+  display: flex;
+  flex-direction: column; /* makes justify-content work as vertical align */
+  width: 100%;
+  height: 100%;
+}
+
+.poster-text.horizontal .poster-text-inner {
+  writing-mode: horizontal-tb;
+}
+
+.poster-text.vertical .poster-text-inner {
+  writing-mode: vertical-rl;
+}
+
+.poster-text-inner {
+  max-width: 100%;
+}
+
+.quote-body {
+  display: block;
+  font-weight: 500;
+}
+
+.quote-author {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.8em;
+  opacity: 0.9;
+}
+
+/* ========== Responsive ========== */
+
+@media (max-width: 840px) {
+  .builder-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .builder-sidebar {
+    border-right: none;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  }
+
+  .builder-preview {
+    padding: 16px;
+  }
+
+  .moodboard-stage {
+    padding: 16px;
+  }
+
+  .moodboard-frame {
+    width: 100%;
+  }
+
+  .background-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .poster-stage.is-portrait,
+  .poster-stage.is-landscape {
+    width: 100%;
+  }
+
+  .prompt-row {
+    flex-direction: column;
+  }
+
+  .primary-button {
+    width: 100%;
+  }
 }
